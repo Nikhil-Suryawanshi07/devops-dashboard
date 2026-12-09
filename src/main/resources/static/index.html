@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudOps Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #080f1e;
+    color: #e2e8f0;
+}
+
+header {
+    padding: 22px 6%;
+    background: #111c30;
+    border-bottom: 1px solid #243249;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    color: #60a5fa;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.status {
+    color: #4ade80;
+    background: #102c29;
+    padding: 10px 16px;
+    border-radius: 25px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 25px;
+}
+
+.subtitle {
+    color: #94a3b8;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 35px;
+}
+
+.card {
+    background: #111c30;
+    border: 1px solid #243249;
+    border-radius: 15px;
+    padding: 25px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #60a5fa;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+.value {
+    font-size: 30px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.green {
+    color: #4ade80;
+}
+
+.panel {
+    margin-top: 30px;
+    padding: 25px;
+    background: #111c30;
+    border: 1px solid #243249;
+    border-radius: 15px;
+}
+
+.pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.stage {
+    padding: 15px 22px;
+    background: #1e293b;
+    border-radius: 8px;
+    color: #60a5fa;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">◈ CLOUDOPS</div>
+    <div class="status" id="systemStatus">Connecting...</div>
+</header>
+
+<main>
+
+    <h1>Infrastructure Overview</h1>
+    <p class="subtitle">
+        AWS Cloud | DevOps Application Monitoring
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>APPLICATION STATUS</h3>
+            <div class="value green" id="status">--</div>
+        </div>
+
+        <div class="card">
+            <h3>JVM MEMORY USAGE</h3>
+            <div class="value" id="memory">--</div>
+        </div>
+
+        <div class="card">
+            <h3>APPLICATION UPTIME</h3>
+            <div class="value" id="uptime">--</div>
+        </div>
+
+        <div class="card">
+            <h3>APPLICATION VERSION</h3>
+            <div class="value" id="version">--</div>
+        </div>
+
+        <div class="card">
+            <h3>CLOUD PLATFORM</h3>
+            <div class="value" id="platform">--</div>
+        </div>
+
+        <div class="card">
+            <h3>JAVA VERSION</h3>
+            <div class="value" id="java">--</div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h2>CI/CD Pipeline Architecture</h2>
+
+        <div class="pipeline">
+            <div class="stage">GitHub</div>
+            <div class="stage">Jenkins</div>
+            <div class="stage">Maven</div>
+            <div class="stage">SonarQube</div>
+            <div class="stage">Docker</div>
+            <div class="stage">AWS EC2</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Project Information</h2>
+        <p>Java Spring Boot Application</p>
+        <p>Cloud Provider: Amazon Web Services</p>
+        <p>CI/CD Automation: Jenkins</p>
+        <p>Developed by Nikhil Suryawanshi</p>
+    </div>
+
+</main>
+
+<footer>
+    CloudOps Dashboard | DevOps Engineering Project
+</footer>
+
+<script>
+
+async function loadStatus() {
+
+    try {
+
+        const response = await fetch('/api/status');
+
+        if (!response.ok) {
+            throw new Error('API unavailable');
+        }
+
+        const data = await response.json();
+
+        document.getElementById('status').textContent =
+            data.status;
+
+        document.getElementById('memory').textContent =
+            data.memoryMB + ' MB';
+
+        document.getElementById('uptime').textContent =
+            Math.floor(data.uptimeSeconds / 60) + 'm ' +
+            (data.uptimeSeconds % 60) + 's';
+
+        document.getElementById('version').textContent =
+            'v' + data.version;
+
+        document.getElementById('platform').textContent =
+            data.platform;
+
+        document.getElementById('java').textContent =
+            data.javaVersion;
+
+        document.getElementById('systemStatus').textContent =
+            '● SYSTEM ONLINE';
+
+    } catch (error) {
+
+        document.getElementById('systemStatus').textContent =
+            '● CONNECTION FAILED';
+
+        document.getElementById('status').textContent =
+            'Unavailable';
+
+    }
+
+}
+
+loadStatus();
+
+setInterval(loadStatus, 5000);
+
+</script>
+
+</body>
+</html>
+
