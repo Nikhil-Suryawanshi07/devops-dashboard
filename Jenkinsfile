@@ -25,6 +25,8 @@ pipeline {
 
         stage('Verify Tools') {
             steps {
+                echo 'Verifying Installed Tools'
+
                 sh 'java -version'
                 sh 'mvn -version'
                 sh 'git --version'
@@ -33,7 +35,8 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Compiling Java Application'
+                echo 'Building Java Application'
+
                 sh 'mvn clean compile'
             }
         }
@@ -41,19 +44,29 @@ pipeline {
         stage('Testing') {
             steps {
                 echo 'Running Unit Tests'
+
                 sh 'mvn test'
+            }
+
+            post {
+                always {
+                    junit '**/target/surefire-reports/*.xml'
+                }
             }
         }
 
         stage('Package') {
             steps {
                 echo 'Creating JAR File'
+
                 sh 'mvn package -DskipTests'
             }
         }
 
         stage('Archive Artifact') {
             steps {
+                echo 'Archiving JAR Artifact'
+
                 archiveArtifacts artifacts: 'target/*.jar',
                                  fingerprint: true
             }
