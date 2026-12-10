@@ -16,6 +16,8 @@ pipeline {
 
         stage('Git Checkout') {
             steps {
+                echo 'Cloning GitHub Repository'
+
                 git branch: 'main',
                     url: 'https://github.com/Nikhil-Suryawanshi07/devops-dashboard.git'
             }
@@ -31,12 +33,14 @@ pipeline {
 
         stage('Build') {
             steps {
+                echo 'Building Java Application'
                 sh 'mvn clean compile'
             }
         }
 
         stage('Testing') {
             steps {
+                echo 'Running Unit Tests'
                 sh 'mvn test'
             }
 
@@ -49,9 +53,11 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
+                echo 'Analyzing Code Quality'
+
                 withSonarQubeEnv('SonarQube') {
                     sh '''
-                        mvn sonar:sonar \
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
                         -Dsonar.projectKey=devops-dashboard \
                         -Dsonar.projectName=devops-dashboard
                     '''
@@ -61,6 +67,8 @@ pipeline {
 
         stage('Quality Gate') {
             steps {
+                echo 'Checking Quality Gate'
+
                 timeout(time: 10, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
                 }
@@ -69,6 +77,7 @@ pipeline {
 
         stage('Package') {
             steps {
+                echo 'Creating JAR File'
                 sh 'mvn package -DskipTests'
             }
         }
